@@ -55,7 +55,6 @@
         <a href="#calculator" class="hover:text-text">Coûts</a>
         <a href="#architecture" class="hover:text-text">Architecture</a>
         <a href="#code" class="hover:text-text">Code</a>
-        <a href="#verdict" class="hover:text-text">Verdict</a>
       </div>
     </div>
   </nav>
@@ -235,57 +234,6 @@
           </button>
         </div>
         <pre class="m-0"><code id="code-block" class="language-python text-sm leading-relaxed"></code></pre>
-      </div>
-    </div>
-  </section>
-
-  <!-- VERDICT -->
-  <section id="verdict" class="py-16">
-    <div class="max-w-6xl mx-auto px-6">
-      <div class="mb-10">
-        <div class="text-xs uppercase tracking-widest text-mute">06 · Recommandation</div>
-        <h2 class="text-2xl font-semibold mt-2">Verdict</h2>
-        <p class="text-mute mt-2 max-w-2xl text-sm">
-          Priorité : fiabilité absolue des notifications pour la femme de ménage.
-        </p>
-      </div>
-
-      <div class="grid md:grid-cols-3 gap-4">
-        <div class="p-5 rounded border border-line">
-          <div class="text-xs uppercase tracking-wider text-mute">Phase 1 — Tests</div>
-          <div class="text-lg font-semibold mt-2">Option 1 (Local)</div>
-          <p class="text-sm text-mute mt-3 leading-relaxed">
-            Démarrer sur PC perso pour valider la logique et itérer. Zéro coût.
-          </p>
-        </div>
-        <div class="p-5 rounded border border-accent">
-          <div class="text-xs uppercase tracking-wider text-accent flex items-center justify-between">
-            <span>Phase 2 — Production</span>
-            <span class="px-2 py-0.5 rounded border border-accent text-[10px]">RECOMMANDÉ</span>
-          </div>
-          <div class="text-lg font-semibold mt-2">Option 2 (VPS + API)</div>
-          <p class="text-sm text-mute mt-3 leading-relaxed">
-            L'équilibre idéal. VPS léger 3-5 €/mois pour le critique, API externe rapide pour l'IA.
-            Maintenance minimale.
-          </p>
-        </div>
-        <div class="p-5 rounded border border-line">
-          <div class="text-xs uppercase tracking-wider text-mute">Phase 3 — Si besoin</div>
-          <div class="text-lg font-semibold mt-2">Option 3 (Tout local)</div>
-          <p class="text-sm text-mute mt-3 leading-relaxed">
-            À envisager uniquement si exigence forte de confidentialité.
-          </p>
-        </div>
-      </div>
-
-      <div class="mt-8 p-5 rounded border border-line">
-        <div class="text-xs uppercase tracking-wider text-mute mb-2">Point critique</div>
-        <p class="text-sm leading-relaxed">
-          Pour que la femme de ménage reçoive à coup sûr chaque notification, isolez la boucle
-          iCal + SMS sur un processus léger et stable. C'est précisément ce que fait l'Option 2 :
-          le composant critique (surveillance + Twilio) ne dépend d'aucun LLM. Même si l'API IA
-          tombe en panne, les notifications continuent de partir.
-        </p>
       </div>
     </div>
   </section>
