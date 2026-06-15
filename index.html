@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Démo interactive : automatiser sa conciergerie Airbnb avec un agent IA. Comparaison de 3 architectures." />
+  <title>Airbnb AutoConcierge — Démo comparative</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink:    '#0f1419',
+            ink2:   '#161c24',
+            line:   '#262d36',
+            mute:   '#7c8896',
+            text:   '#d6dde6',
+            accent: '#7aa2c8',
+            opt1:   '#8aa1bd',
+            opt2:   '#86b89b',
+            opt3:   '#c4a979',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css">
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/python.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/bash.min.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-ink text-text font-sans antialiased">
+
+  <!-- NAV -->
+  <nav class="sticky top-0 z-50 bg-ink/90 backdrop-blur border-b border-line">
+    <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-7 h-7 rounded border border-line flex items-center justify-center font-semibold text-sm">A</div>
+        <span class="text-sm font-semibold tracking-tight">Airbnb AutoConcierge</span>
+        <span class="text-xs text-mute">— démo</span>
+      </div>
+      <div class="hidden md:flex items-center gap-6 text-sm text-mute">
+        <a href="#options" class="hover:text-text">Options</a>
+        <a href="#simulator" class="hover:text-text">Simulateur</a>
+        <a href="#calculator" class="hover:text-text">Coûts</a>
+        <a href="#architecture" class="hover:text-text">Architecture</a>
+        <a href="#code" class="hover:text-text">Code</a>
+        <a href="#verdict" class="hover:text-text">Verdict</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- OPTIONS -->
+  <section id="options" class="py-16 border-b border-line">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="mb-10">
+        <div class="text-xs uppercase tracking-widest text-mute">01 · Architectures</div>
+        <h2 class="text-2xl font-semibold mt-2">Les trois options</h2>
+        <p class="text-mute mt-2 max-w-2xl text-sm">
+          Même problème, trois équilibres différents entre coût, confidentialité, fiabilité et complexité.
+        </p>
+      </div>
+      <div id="options-grid" class="grid md:grid-cols-3 gap-4"></div>
+    </div>
+  </section>
+
+  <!-- SIMULATEUR -->
+  <section id="simulator" class="py-16 border-b border-line bg-ink2">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="mb-10">
+        <div class="text-xs uppercase tracking-widest text-mute">02 · Simulateur</div>
+        <h2 class="text-2xl font-semibold mt-2">Simulateur de scénario</h2>
+        <p class="text-mute mt-2 max-w-2xl text-sm">
+          Choisissez un scénario et une architecture. Visualisez le flux complet avec les latences réelles.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4 mb-5">
+        <div class="p-4 rounded border border-line">
+          <div class="text-xs uppercase tracking-wider text-mute mb-3">1. Scénario</div>
+          <div id="scenario-picker" class="grid grid-cols-3 gap-2"></div>
+        </div>
+        <div class="p-4 rounded border border-line">
+          <div class="text-xs uppercase tracking-wider text-mute mb-3">2. Architecture</div>
+          <div id="option-picker" class="grid grid-cols-3 gap-2"></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-3 items-center mb-5">
+        <button id="run-btn" class="px-4 py-2 rounded border border-accent text-accent text-sm hover:bg-accent hover:text-ink transition">
+          ▶ Lancer
+        </button>
+        <button id="reset-btn" class="px-4 py-2 rounded border border-line text-sm text-mute hover:text-text hover:border-mute transition">
+          Réinitialiser
+        </button>
+        <label class="flex items-center gap-2 text-sm text-mute ml-auto">
+          <span>Vitesse</span>
+          <input id="speed-slider" type="range" min="0.5" max="3" step="0.5" value="1" class="accent-accent" />
+          <span id="speed-label" class="font-mono text-text w-10">×1</span>
+        </label>
+      </div>
+
+      <div class="rounded border border-line overflow-hidden">
+        <div class="px-4 py-2 border-b border-line text-xs flex items-center justify-between text-mute">
+          <span class="font-mono">simulator.live</span>
+          <span id="sim-status">En attente</span>
+        </div>
+        <div id="flow-canvas" class="p-6 min-h-[300px]"></div>
+
+        <div class="grid lg:grid-cols-2 border-t border-line">
+          <div class="p-4 border-r border-line">
+            <div class="text-xs uppercase tracking-wider text-mute mb-3">Logs</div>
+            <div id="sim-logs" class="font-mono text-xs space-y-1 max-h-64 overflow-y-auto">
+              <div class="text-mute">// Aucune simulation lancée</div>
+            </div>
+          </div>
+          <div class="p-4">
+            <div class="text-xs uppercase tracking-wider text-mute mb-3">Messages générés</div>
+            <div id="sim-messages" class="space-y-3 max-h-64 overflow-y-auto">
+              <div class="text-mute text-sm italic">Les messages apparaîtront ici.</div>
+            </div>
+          </div>
+        </div>
+        <div class="px-4 py-3 border-t border-line flex items-center justify-between text-sm">
+          <span class="text-mute">Latence totale</span>
+          <span id="latency-total" class="font-mono text-text">—</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALCULATEUR -->
+  <section id="calculator" class="py-16 border-b border-line">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="mb-10">
+        <div class="text-xs uppercase tracking-widest text-mute">03 · Coûts</div>
+        <h2 class="text-2xl font-semibold mt-2">Coût annuel estimé</h2>
+        <p class="text-mute mt-2 max-w-2xl text-sm">
+          Entrez votre activité moyenne. Le calculateur estime le coût total sur un an pour chaque architecture.
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-4">
+        <div class="space-y-6 p-5 rounded border border-line">
+          <div>
+            <div class="flex justify-between text-sm mb-2">
+              <label>Clients par an</label>
+              <span id="calc-clients-val" class="font-mono text-text">80</span>
+            </div>
+            <input id="calc-clients" type="range" min="5" max="500" value="80" class="w-full accent-accent" />
+            <div class="text-xs text-mute mt-1">Nombre moyen de réservations confirmées</div>
+          </div>
+          <div>
+            <div class="flex justify-between text-sm mb-2">
+              <label>Annulations par an</label>
+              <span id="calc-cancels-val" class="font-mono text-text">8</span>
+            </div>
+            <input id="calc-cancels" type="range" min="0" max="100" value="8" class="w-full accent-accent" />
+            <div class="text-xs text-mute mt-1">Une notification supplémentaire par annulation</div>
+          </div>
+          <div>
+            <div class="flex justify-between text-sm mb-2">
+              <label>Messages moyens / client</label>
+              <span id="calc-msgs-val" class="font-mono text-text">5</span>
+            </div>
+            <input id="calc-msgs" type="range" min="0" max="30" value="5" class="w-full accent-accent" />
+            <div class="text-xs text-mute mt-1">Échanges traités par l'IA (questions, infos pratiques…)</div>
+          </div>
+
+          <div class="text-xs text-mute pt-3 border-t border-line leading-relaxed">
+            <div class="font-semibold text-text mb-2">Hypothèses tarifaires</div>
+            API IA ~ 0,30 €/1M tokens (~120 mots / réponse)<br>
+            SMS Twilio ~ 0,075 €/SMS<br>
+            VPS léger 4 €/mois · VPS GPU 35 €/mois<br>
+            Électricité PC 24/7 ~ 12 €/mois
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-4">
+          <div id="calc-summary" class="grid sm:grid-cols-3 gap-3"></div>
+          <div class="p-5 rounded border border-line">
+            <div class="text-xs uppercase tracking-wider text-mute mb-3">Cumul du coût sur 12 mois</div>
+            <div id="calc-chart" class="w-full overflow-x-auto"></div>
+          </div>
+          <div class="p-5 rounded border border-line">
+            <div class="text-xs uppercase tracking-wider text-mute mb-3">Décomposition annuelle</div>
+            <div id="calc-breakdown" class="grid sm:grid-cols-3 gap-4"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section id="architecture" class="py-16 border-b border-line bg-ink2">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="mb-10">
+        <div class="text-xs uppercase tracking-widest text-mute">04 · Architecture</div>
+        <h2 class="text-2xl font-semibold mt-2">Diagrammes</h2>
+        <p class="text-mute mt-2 max-w-2xl text-sm">
+          Où vit chaque composant et comment circulent les données.
+        </p>
+      </div>
+      <div id="arch-diagrams" class="space-y-6"></div>
+    </div>
+  </section>
+
+  <!-- CODE -->
+  <section id="code" class="py-16 border-b border-line">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="mb-10">
+        <div class="text-xs uppercase tracking-widest text-mute">05 · Code</div>
+        <h2 class="text-2xl font-semibold mt-2">Code Python complet</h2>
+        <p class="text-mute mt-2 max-w-2xl text-sm">
+          Les modules portables, documentés et avec gestion d'erreurs robuste.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-2 mb-4" id="code-tabs"></div>
+      <div class="rounded border border-line overflow-hidden">
+        <div class="px-4 py-2 border-b border-line flex items-center justify-between">
+          <div id="code-filename" class="font-mono text-sm text-mute">main.py</div>
+          <button id="copy-code" class="text-xs px-3 py-1 rounded border border-line text-mute hover:text-text hover:border-mute transition">
+            Copier
+          </button>
+        </div>
+        <pre class="m-0"><code id="code-block" class="language-python text-sm leading-relaxed"></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- VERDICT -->
+  <section id="verdict" class="py-16">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="mb-10">
+        <div class="text-xs uppercase tracking-widest text-mute">06 · Recommandation</div>
+        <h2 class="text-2xl font-semibold mt-2">Verdict</h2>
+        <p class="text-mute mt-2 max-w-2xl text-sm">
+          Priorité : fiabilité absolue des notifications pour la femme de ménage.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="p-5 rounded border border-line">
+          <div class="text-xs uppercase tracking-wider text-mute">Phase 1 — Tests</div>
+          <div class="text-lg font-semibold mt-2">Option 1 (Local)</div>
+          <p class="text-sm text-mute mt-3 leading-relaxed">
+            Démarrer sur PC perso pour valider la logique et itérer. Zéro coût.
+          </p>
+        </div>
+        <div class="p-5 rounded border border-accent">
+          <div class="text-xs uppercase tracking-wider text-accent flex items-center justify-between">
+            <span>Phase 2 — Production</span>
+            <span class="px-2 py-0.5 rounded border border-accent text-[10px]">RECOMMANDÉ</span>
+          </div>
+          <div class="text-lg font-semibold mt-2">Option 2 (VPS + API)</div>
+          <p class="text-sm text-mute mt-3 leading-relaxed">
+            L'équilibre idéal. VPS léger 3-5 €/mois pour le critique, API externe rapide pour l'IA.
+            Maintenance minimale.
+          </p>
+        </div>
+        <div class="p-5 rounded border border-line">
+          <div class="text-xs uppercase tracking-wider text-mute">Phase 3 — Si besoin</div>
+          <div class="text-lg font-semibold mt-2">Option 3 (Tout local)</div>
+          <p class="text-sm text-mute mt-3 leading-relaxed">
+            À envisager uniquement si exigence forte de confidentialité.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-8 p-5 rounded border border-line">
+        <div class="text-xs uppercase tracking-wider text-mute mb-2">Point critique</div>
+        <p class="text-sm leading-relaxed">
+          Pour que la femme de ménage reçoive à coup sûr chaque notification, isolez la boucle
+          iCal + SMS sur un processus léger et stable. C'est précisément ce que fait l'Option 2 :
+          le composant critique (surveillance + Twilio) ne dépend d'aucun LLM. Même si l'API IA
+          tombe en panne, les notifications continuent de partir.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="border-t border-line py-6">
+    <div class="max-w-6xl mx-auto px-6 flex flex-wrap items-center justify-between gap-3 text-sm text-mute">
+      <span>Démo générique · déployable sur Cloudflare Pages</span>
+      <a href="#" class="hover:text-text">↑ Haut de page</a>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
